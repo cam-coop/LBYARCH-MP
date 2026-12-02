@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="lbyarch-mp/lbyarch-mp.vcxproj" Id="be2692da-0547-492c-a546-af0322b5c3b3" />
+</Solution>
