@@ -15,7 +15,7 @@ C handles the collection of inputs, memory allocation, printing of outputs, and 
 3. Set the configuration to **Release** and the platform to **x64**.
 4. Press **Run** and Visual Studio assembles `imgCvtGrayIntToDouble.asm` with NASM (custom build step: `nasm -f win64 "%(FullPath)" -o "$(IntDir)%(Filename).obj"`),
    compiles `main.c`, links both, and runs the program.
-5. Enter the height, width, and then the pixel values (0-255) line by line. The program prints the converted output, runs the correctness check, and then runs the timed tests for 10x10, 100x100, and 1000x1000 images using random pixel values.
+5. Enter the height, width, and then the pixel values (0-255) line by line. Separate pixel values with spaces. The program will print the converted output, runs the correctness check, and then runs the timed tests for 10x10, 100x100, and 1000x1000 images using random pixel values.
 
 ## Output and correctness check
 ![output](screenshot.png)
