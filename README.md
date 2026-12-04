@@ -44,3 +44,4 @@ Most of the per-pixel cost most likely comes from the `divsd` instruction, becau
 When we compared the C and assembly implementations, the C implementation ended up about 9 times faster at every image size, at around 0.4 to 0.5 ns per pixel versus about 4 ns for the assembly. Our guess is that the compiler optimized the C loop in Release mode, probably by vectorizing it so it converts and divides several pixels per instruction. Our assembly only uses scalar instructions, so it does one pixel at a time. Both versions scaled linearly with image size and passed the correctness check at every size.
 
 ## Videos
+https://drive.google.com/file/d/1FHsyLjNJsyjKnccUcnCnm_VWxbKaLbJX/view?usp=sharing
