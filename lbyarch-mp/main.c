@@ -7,6 +7,17 @@
 
 extern void imgCvtGrayIntToDouble(int height, int width, unsigned char* in, double* out);
 
+// c version of the conversion, used to compare against the asm one
+// noinline so the compiler doesn't optimize away the repeated calls when timing
+__declspec(noinline)
+void imgCvtGrayIntToDoubleC(int height, int width, unsigned char* in, double* out) {
+	int total = height * width;
+	// every pixel is just input/255
+	for (int k = 0; k < total; k++) {
+		out[k] = in[k] / 255.0;
+	}
+}
+
 int checkAnswer(int height, int width, unsigned char* input, double* output) {
 	int total = height * width;
 	// every pixel should have an output of input/255
@@ -22,18 +33,36 @@ int checkAnswer(int height, int width, unsigned char* input, double* output) {
 	return 1;
 }
 
-// generate random pixels and time them  to at least 30 times
+// times any version of the conversion and returns the average ms per run
+double timeFunction(void (*fn)(int, int, unsigned char*, double*),
+                    int height, int width, unsigned char* in, double* out, int repeats) {
+	// do a first call
+	fn(height, width, in, out);
+
+	// all runs
+	clock_t start = clock();
+	for (int run = 0; run < repeats; run++) {
+		fn(height, width, in, out);
+	}
+	clock_t end = clock();
+
+	double convertMs = ((double)(end - start) / CLOCKS_PER_SEC) * 1000.0;
+	return convertMs / repeats;
+}
+
+// generate random pixels and time both the asm and c versions
 void timedTest(int height, int width) {
 	int total = height * width;
-	int TotalRunCount = 30;
-	int repeats = TotalRunCount * (1000000 / total); // add more runs for small images
+	int repeats = 30 * (1000000 / total); // add more runs for small images
 
 	unsigned char* input = malloc(total * sizeof(unsigned char));
-	double* output = malloc(total * sizeof(double));
-	if (input == NULL || output == NULL) {
+	double* outAsm = malloc(total * sizeof(double));
+	double* outC = malloc(total * sizeof(double));
+	if (input == NULL || outAsm == NULL || outC == NULL) {
 		printf("Error in memory allocation\n");
 		free(input);
-		free(output);
+		free(outAsm);
+		free(outC);
 		return;
 	}
 
@@ -42,33 +71,19 @@ void timedTest(int height, int width) {
 		input[k] = (unsigned char)(rand() % 256);
 	}
 
-	// do a first call
-	imgCvtGrayIntToDouble(height, width, input, output);
+	// time the asm version, then the c version on the same input
+	double asmMs = timeFunction(imgCvtGrayIntToDouble, height, width, input, outAsm, repeats);
+	double cMs = timeFunction(imgCvtGrayIntToDoubleC, height, width, input, outC, repeats);
 
-	// all runs
-	clock_t start = clock();
-	for (int run = 0; run < repeats; run++) {
-		imgCvtGrayIntToDouble(height, width, input, output);
-	}
-	clock_t end = clock();
-
-	clock_t elapsedTicks = end - start;
-	double convertSec = (double)elapsedTicks / CLOCKS_PER_SEC;
-	double convertMs = convertSec * 1000.0;
-
-	double average = convertMs / repeats;
-
-	printf("Size %d x %d | average of %d runs: %.6f ms | ", height, width, repeats, average);
-
-	if (checkAnswer(height, width, input, output) == 1) {
-		printf("Correctness: PASSED\n");
-	}
-	else {
-		printf("Correctness: FAILED\n");
-	}
+	// print both results and check that both are correct
+	printf("Size %d x %d | %d runs | asm: %.6f ms (%s) | C: %.6f ms (%s)\n",
+		height, width, repeats,
+		asmMs, checkAnswer(height, width, input, outAsm) ? "PASSED" : "FAILED",
+		cMs, checkAnswer(height, width, input, outC) ? "PASSED" : "FAILED");
 
 	free(input);
-	free(output);
+	free(outAsm);
+	free(outC);
 }
 
 int main() {
@@ -112,11 +127,20 @@ int main() {
 
 	imgCvtGrayIntToDouble(height, width, input, output);
 
-	// print output
+		// print output (only the first 10 values if the image is big)
 	printf("\nOutput:\n");
-	for (int i = 0; i < height; i++) {
-		for (int j = 0; j < width; j++) {
-			printf("%.2f ", output[i * width + j]);
+	if (height * width <= 10) {
+		// small image, print the whole thing
+		for (int i = 0; i < height; i++) {
+			for (int j = 0; j < width; j++) {
+				printf("%.2f ", output[i * width + j]);
+			}
+			printf("\n");
+		}
+	}
+	else {
+		for (int k = 0; k < 10; k++) {
+			printf("%.2f ", output[k]);
 		}
 		printf("\n");
 	}
