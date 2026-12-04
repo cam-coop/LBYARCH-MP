@@ -127,10 +127,9 @@ int main() {
 
 	imgCvtGrayIntToDouble(height, width, input, output);
 
-		// print output (only the first 10 values if the image is big)
-	printf("\nOutput:\n");
-	if (height * width <= 10) {
-		// small image, print the whole thing
+	// print the whole matrix only for small images
+	if (height * width <= 16) {
+		printf("\nOutput:\n");
 		for (int i = 0; i < height; i++) {
 			for (int j = 0; j < width; j++) {
 				printf("%.2f ", output[i * width + j]);
@@ -138,11 +137,15 @@ int main() {
 			printf("\n");
 		}
 	}
-	else {
-		for (int k = 0; k < 10; k++) {
-			printf("%.2f ", output[k]);
-		}
-		printf("\n");
+
+	// display the first 10 input and output pixel values
+	printf("\nFirst 10 Pixel Conversion Results:\n");
+	printf("%-15s %-15s %-15s\n", "Pixel Index", "Input", "Output");
+
+	int displayCount = (height * width < 10) ? height * width : 10;
+
+	for (int k = 0; k < displayCount; k++) {
+		printf("%-15d %-15u %-15.6f\n", k, input[k], output[k]);
 	}
 
 	if (checkAnswer(height, width, input, output) == 1)
