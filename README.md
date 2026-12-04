@@ -20,7 +20,7 @@ A C version of the same conversion (`imgCvtGrayIntToDoubleC`) is included so the
 5. Enter the height, width, and then the pixel values (0-255) line by line. Separate pixel values with spaces. The program prints the converted output, a table of the first 10 pixel conversions, and the correctness check result, then runs the timed tests for assembly and C for 10x10, 100x100, and 1000x1000 images using random pixel values.
 
 ## Output and correctness check
-![output](output.png)
+![output](screenshot_of_output.png)
 
 ## Execution times (Release x64)
 Tested on: 13th Gen Intel Core i7-13650HX
